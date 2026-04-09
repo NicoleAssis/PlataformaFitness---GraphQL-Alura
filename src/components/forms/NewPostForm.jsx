@@ -4,12 +4,13 @@ import Button from '../ui/Button'
 import Textarea from '../ui/Textarea'
 import RadioGroup from '../ui/RadioGroup'
 
-function NewPostForm({ onSubmit, onCancel }) {
+function NewPostForm({ onSubmit, onCancel, loading }) {
   const [formData, setFormData] = useState({
     tempo: '',
     distancia: '',
     ritmo: '',
     calorias: '',
+    
     elevacao: '',
     bpm: '',
     descricao: '',
@@ -17,16 +18,21 @@ function NewPostForm({ onSubmit, onCancel }) {
   })
 
   const handleChange = (field) => (e) => {
-    const value = e.target ? e.target.value : e
+    // Garante que pegamos o valor correto independente de ser um evento ou valor direto
+    const value = e?.target ? e.target.value : e
     setFormData(prev => ({
       ...prev,
       [field]: value
     }))
   }
 
-
   const handleSubmit = (e) => {
     e.preventDefault()
+    // Opcional: Adicionar uma validação básica aqui antes do submit
+    if (!formData.tempo || !formData.distancia) {
+      alert("Por favor, preencha o tempo e a distância.")
+      return
+    }
     onSubmit?.(formData)
   }
 
@@ -40,8 +46,9 @@ function NewPostForm({ onSubmit, onCancel }) {
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-bold text-brand-graphite">Nova postagem</h2>
         <button
+          type="button"
           onClick={onCancel}
-          className="text-gray-500 hover:text-gray-700"
+          className="text-gray-400 hover:text-gray-600 transition-colors"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -50,68 +57,61 @@ function NewPostForm({ onSubmit, onCancel }) {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-
-        {/* Métricas do Treino */}
-        <div className="grid grid-cols-2 gap-4">
+        {/* Tempo e Distância */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input
-            label="Tempo"
-            placeholder="30"
+            label="Tempo (minutos)"
+            placeholder="Ex: 30"
             value={formData.tempo}
             onChange={handleChange('tempo')}
             type="number"
+            required
           />
-          <div className="text-right pt-8">
-            <span className="text-sm text-brand-gray-medium">Minutos</span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
           <Input
-            label="Distância"
-            placeholder="5km"
+            label="Distância (km)"
+            placeholder="Ex: 5.0"
             value={formData.distancia}
             onChange={handleChange('distancia')}
+            type="text" // Usar text se quiser aceitar ponto/vírgula
+            required
           />
+        </div>
+
+        {/* Ritmo e Calorias */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input
-            label="Ritmo"
-            placeholder="6'00&#34;/km"
+            label="Ritmo (Pace)"
+            placeholder="6'00''/km"
             value={formData.ritmo}
             onChange={handleChange('ritmo')}
           />
-        </div>
-
-        <div className="grid grid-cols-3 gap-4">
           <Input
-            label="Calorias"
-            placeholder="300 kcal"
+            label="Calorias (kcal)"
+            placeholder="Ex: 300"
             value={formData.calorias}
             onChange={handleChange('calorias')}
+            type="number"
           />
+        </div>
+
+        {/* Elevação e BPM */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input
-            label="Elevação"
-            placeholder="50 m"
+            label="Elevação (m)"
+            placeholder="Ex: 50"
             value={formData.elevacao}
             onChange={handleChange('elevacao')}
+            type="number"
           />
           <Input
-            label="BPM"
-            placeholder="120"
+            label="Frequência Cardíaca (BPM)"
+            placeholder="Ex: 140"
             value={formData.bpm}
             onChange={handleChange('bpm')}
             type="number"
           />
         </div>
 
-        {/* Descrição */}
-        <Textarea
-          label="Descrição"
-          placeholder="Conte como foi seu treino! Como se sentiu? Alguma dificuldade? Conquista especial? Compartilhe sua experiência com a comunidade."
-          value={formData.descricao}
-          onChange={handleChange('descricao')}
-          rows={4}
-        />
-
-        {/* Tipo de Treino */}
         <RadioGroup
           name="tipoTreino"
           label="Tipo de Treino"
@@ -120,21 +120,31 @@ function NewPostForm({ onSubmit, onCancel }) {
           onChange={handleChange('tipoTreino')}
         />
 
-        {/* Botões */}
-        <div className="flex space-x-4 pt-4">
+        <Textarea
+          label="Descrição"
+          placeholder="Como foi o treino hoje?"
+          value={formData.descricao}
+          onChange={handleChange('descricao')}
+          rows={4}
+        />
+
+        <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4 pt-4">
           <Button
             type="button"
             variant="secondary"
             onClick={onCancel}
             className="flex-1"
+            disabled={loading}
           >
             Cancelar
           </Button>
           <Button
             type="submit"
-            className="flex-1 bg-brand-green-lime text-brand-graphite hover:bg-brand-green-medium"
+            className={`flex-1 bg-brand-green-lime text-brand-graphite font-bold 
+              ${loading ? 'opacity-50 cursor-not-allowed' : 'hover:bg-brand-green-medium'}`}
+            disabled={loading}
           >
-            Salvar
+            {loading ? 'Enviando...' : 'Publicar Treino'}
           </Button>
         </div>
       </form>

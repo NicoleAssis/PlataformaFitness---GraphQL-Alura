@@ -1,8 +1,9 @@
 import DirectionsRunIcon from '@mui/icons-material/DirectionsRun'
+import DeleteIcon from '@mui/icons-material/Delete';
 import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment'
 import MonitorHeartIcon from '@mui/icons-material/MonitorHeart'
 
-function WorkoutCard({ workout }) {
+function WorkoutCard({ workout, onDelete }) {
   const {
     user,
     time,
@@ -18,7 +19,17 @@ function WorkoutCard({ workout }) {
 
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
-      <div className="p-5">
+      <div className="p-5 relative">
+        {onDelete && (
+          <button
+            onClick={() => onDelete(workout.id)}
+            className="absolute top-3 right-3 p-1 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
+            title="Deletar treino"
+          >
+
+            <DeleteIcon className='w-4 h-4'/>
+          </button>
+        )}
         {/* Time */}
         <div className="mb-4">
           <span className="text-sm text-gray-600">Tempo:</span>
